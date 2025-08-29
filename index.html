@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Nosas — Offline Roster Creator (One‑time Purchase)</title>
+  <meta name="description" content="Nosas is a fast, offline roster creator. Build staff schedules with AI assistance, no subscriptions, one‑time purchase." />
+  <meta property="og:title" content="Nosas — Offline Roster Creator" />
+  <meta property="og:description" content="Build smart staff schedules without subscriptions or the cloud. One‑time purchase, works offline." />
+  <meta property="og:type" content="website" />
+  <meta name="theme-color" content="#0ea5e9" />
+  <style>
+    :root {
+      --bg: #0b1220;
+      --panel: #0f172a;
+      --muted: #94a3b8;
+      --text: #e2e8f0;
+      --brand: #0ea5e9; /* cyan-500 */
+      --brand-2: #22d3ee; /* cyan-400 */
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --err: #ef4444;
+      --ring: rgba(14,165,233,.35);
+      --shadow: 0 10px 30px rgba(2,8,23,.45);
+      --radius-xl: 22px;
+    }
+    [data-theme="light"] {
+      --bg: #f8fafc;
+      --panel: #ffffff;
+      --muted: #475569;
+      --text: #0f172a;
+      --shadow: 0 12px 24px rgba(2,8,23,.12);
+      --ring: rgba(14,165,233,.25);
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji";
+      background: radial-gradient(1200px 600px at 10% -10%, rgba(34,211,238,.08), transparent 60%),
+                  radial-gradient(900px 500px at 110% -10%, rgba(14,165,233,.10), transparent 60%),
+                  var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    a { color: inherit; text-decoration: none; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+
+    /* Header */
+    header {
+      position: sticky; top: 0; z-index: 50; backdrop-filter: saturate(140%) blur(8px);
+      background: color-mix(in oklab, var(--bg), transparent 20%);
+      border-bottom: 1px solid color-mix(in oklab, var(--muted), transparent 70%);
+    }
+    .nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 72px; }
+    .logo { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: .3px; }
+    .logo svg { width: 28px; height: 28px; }
+    .navlinks { display: flex; gap: 18px; align-items: center; }
+    .navlinks a { padding: 10px 12px; color: var(--muted); border-radius: 12px; }
+    .navlinks a:hover { color: var(--text); background: color-mix(in oklab, var(--panel), transparent 60%); }
+    .cta { display: inline-flex; align-items: center; gap: 10px; background: linear-gradient(135deg, var(--brand), var(--brand-2)); color: white; padding: 10px 16px; border-radius: 999px; box-shadow: var(--shadow); font-weight: 700; }
+    .ghost { border: 1px solid color-mix(in oklab, var(--muted), transparent 40%); padding: 10px 16px; border-radius: 999px; color: var(--text); }
+
+    .theme-toggle, .hamburger { border: 1px solid color-mix(in oklab, var(--muted), transparent 35%); background: color-mix(in oklab, var(--panel), transparent 40%); color: var(--text); border-radius: 14px; padding: 8px 10px; }
+    .theme-toggle { display: inline-flex; gap: 8px; align-items: center; }
+
+    .mobile { display: none; }
+
+    /* Hero */
+    .hero { padding: clamp(48px, 7vw, 96px) 0; }
+    .hero-wrap { display: grid; grid-template-columns: 1.2fr 1fr; gap: 32px; align-items: center; }
+    h1 { font-size: clamp(28px, 4.2vw, 56px); line-height: 1.05; margin: 0 0 16px; letter-spacing: -0.02em; }
+    .lead { font-size: clamp(16px, 1.3vw, 18px); color: var(--muted); margin-bottom: 24px; }
+    .btnrow { display: flex; gap: 12px; flex-wrap: wrap; }
+    .eyebrow { display: inline-flex; gap: 8px; align-items: center; padding: 6px 10px; border-radius: 999px; background: color-mix(in oklab, var(--panel), transparent 50%); color: var(--brand-2); font-weight: 700; margin-bottom: 14px; font-size: 12px; letter-spacing:.4px; text-transform: uppercase; }
+
+    .mock { border-radius: var(--radius-xl); border: 1px solid color-mix(in oklab, var(--muted), transparent 45%); background: radial-gradient(600px 280px at 80% -10%, rgba(14,165,233,.18), transparent 60%), var(--panel); box-shadow: var(--shadow); padding: 16px; }
+    .screen { border-radius: 16px; background: #0b1020; border: 1px solid #1f2a44; overflow: hidden; }
+    .menubar { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; background: #0e162a; border-bottom: 1px solid #1f2a44; }
+    .traffic{ display:flex; gap:6px; }
+    .dot{ width:10px; height:10px; border-radius:999px; }
+    .dot.r{ background:#ef4444; } .dot.y{ background:#f59e0b; } .dot.g{ background:#10b981; }
+    .grid { display:grid; grid-template-columns: 260px 1fr; min-height: 260px; }
+    .sidebar{ border-right:1px solid #1f2a44; padding: 14px; background: #0c1427; }
+    .sideitem{ display:flex; align-items:center; justify-content:space-between; padding:10px 12px; border-radius:10px; color:#cbd5e1; margin-bottom:8px; background: color-mix(in oklab, #15223c, transparent 30%); }
+    .content{ padding: 14px; }
+    .shift{ background:#111a33; border:1px solid #1f2a44; color:#e2e8f0; padding:8px 10px; border-radius:10px; margin-bottom:8px; display:flex; align-items:center; gap:10px; }
+    .pill{ font-size:12px; padding:4px 8px; border-radius:999px; background:#0ea5e933; border:1px solid #22d3ee66; color:#7dd3fc; }
+
+    /* Sections */
+    section { padding: clamp(48px, 6vw, 88px) 0; }
+    h2 { font-size: clamp(22px, 3vw, 36px); margin: 0 0 12px; }
+    .muted { color: var(--muted); }
+    .cards { display:grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .card { border: 1px solid color-mix(in oklab, var(--muted), transparent 50%); background: color-mix(in oklab, var(--panel), transparent 20%); border-radius: 18px; padding: 18px; box-shadow: var(--shadow); }
+    .card h3 { margin: 0 0 8px; font-size: 18px; }
+    .kicker { font-size: 12px; letter-spacing: .4px; text-transform: uppercase; color: var(--brand-2); font-weight: 800; }
+
+    .three { display:grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+
+    /* Pricing */
+    .pricing { display:grid; grid-template-columns: repeat(3, 1fr); gap:18px; }
+    .price-card { border: 1px solid color-mix(in oklab, var(--muted), transparent 40%); background: linear-gradient(180deg, color-mix(in oklab, var(--panel), transparent 5%), color-mix(in oklab, var(--panel), transparent 0%)); border-radius: 20px; padding: 22px; box-shadow: var(--shadow); position: relative; overflow:hidden; }
+    .badge { position:absolute; top:12px; right:12px; background: linear-gradient(135deg, var(--brand), var(--brand-2)); color:white; padding:6px 10px; border-radius:999px; font-size:12px; font-weight:800; }
+    .price { font-size: 40px; font-weight: 900; letter-spacing: -0.02em; margin: 12px 0; }
+    .price small { font-size: 14px; color: var(--muted); font-weight: 600; }
+    ul.clean { list-style:none; padding:0; margin: 14px 0 18px; }
+    ul.clean li { padding: 8px 0; display:flex; gap:10px; align-items:flex-start; }
+
+    /* FAQ */
+    details { border: 1px solid color-mix(in oklab, var(--muted), transparent 50%); background: color-mix(in oklab, var(--panel), transparent 20%); border-radius: 14px; padding: 14px 16px; }
+    summary { cursor: pointer; font-weight: 700; }
+    details + details { margin-top: 12px; }
+
+    /* Footer */
+    footer { padding: 40px 0; border-top: 1px solid color-mix(in oklab, var(--muted), transparent 70%); }
+    .footergrid { display:grid; grid-template-columns: 1.6fr .8fr .8fr; gap: 18px; }
+    .small { font-size: 14px; color: var(--muted); }
+
+    /* Responsive */
+    @media (max-width: 980px) {
+      .hero-wrap { grid-template-columns: 1fr; }
+      .grid { grid-template-columns: 1fr; }
+      .cards, .three, .pricing, .footergrid { grid-template-columns: 1fr; }
+      .navlinks { display:none; }
+      .mobile { display: inline-flex; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a class="logo" href="#" aria-label="Nosas home">
+        <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="g" x1="0" x2="1" y1="0" y2="1">
+              <stop stop-color="#0ea5e9" />
+              <stop offset="1" stop-color="#22d3ee" />
+            </linearGradient>
+          </defs>
+          <path d="M8 22c0-6.627 5.373-12 12-12h24c6.627 0 12 5.373 12 12v20c0 6.627-5.373 12-12 12H20C13.373 54 8 48.627 8 42V22Z" stroke="url(#g)" stroke-width="3"/>
+          <path d="M20 24h24v16H20z" fill="url(#g)" opacity=".18"/>
+          <circle cx="32" cy="32" r="6" stroke="url(#g)" stroke-width="3"/>
+        </svg>
+        <span>Nosas</span>
+      </a>
+      <nav class="navlinks" aria-label="Primary">
+        <a href="#features">Features</a>
+        <a href="#how">How it works</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#faq">FAQ</a>
+        <a class="ghost" href="#contact">Contact</a>
+        <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">🌙<span class="mobile" aria-hidden="true"> Theme</span></button>
+        <a class="cta" href="#pricing">Get the app</a>
+      </nav>
+      <div class="mobile" aria-label="Mobile actions" style="gap:8px; align-items:center;">
+        <button class="theme-toggle" id="themeToggle2" aria-label="Toggle theme">🌙</button>
+        <button class="hamburger" id="menuBtn" aria-expanded="false" aria-controls="mobileMenu">☰</button>
+      </div>
+    </div>
+    <div id="mobileMenu" hidden>
+      <div class="container" style="padding-bottom:14px;">
+        <nav class="card" style="display:grid; gap:10px;">
+          <a href="#features">Features</a>
+          <a href="#how">How it works</a>
+          <a href="#pricing">Pricing</a>
+          <a href="#faq">FAQ</a>
+          <a href="#contact">Contact</a>
+          <a class="cta" href="#pricing" style="justify-content:center;">Get the app</a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-wrap">
+        <div>
+          <div class="eyebrow">No subscriptions • Works offline</div>
+          <h1>Build smart staff rosters without the cloud <span style="background:linear-gradient(135deg,var(--brand),var(--brand-2)); -webkit-background-clip:text; background-clip:text; color:transparent;">or the fees</span>.</h1>
+          <p class="lead">Nosas is a fast, offline roster creator for small teams. Enter shifts and availability, then let the built‑in AI arrange a fair schedule. Make changes in plain English ("swap Anna’s Monday with Will’s Friday"). One‑time purchase. Yours forever.</p>
+          <div class="btnrow">
+            <a class="cta" href="#pricing">Get early access</a>
+            <a class="ghost" href="#features">See features</a>
+          </div>
+          <p class="small" style="margin-top:10px;">Runs on your computer. No account required.</p>
+        </div>
+        <div class="mock" aria-label="Product preview">
+          <div class="screen">
+            <div class="menubar">
+              <div class="traffic"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div></div>
+              <div style="color:#93c5fd; font-weight:700;">Nosas Roster — Week 32</div>
+              <div class="pill">Offline</div>
+            </div>
+            <div class="grid">
+              <aside class="sidebar">
+                <div class="sideitem">Mon <span class="pill">3 shifts</span></div>
+                <div class="sideitem">Tue <span class="pill">4 shifts</span></div>
+                <div class="sideitem">Wed <span class="pill">4 shifts</span></div>
+                <div class="sideitem">Thu <span class="pill">3 shifts</span></div>
+                <div class="sideitem">Fri <span class="pill">5 shifts</span></div>
+                <div class="sideitem">Sat <span class="pill">2 shifts</span></div>
+                <div class="sideitem">Sun <span class="pill">2 shifts</span></div>
+              </aside>
+              <div class="content">
+                <div class="shift"><strong>Lunch Duty</strong><span class="pill">11:00–14:00</span><span class="pill">2 staff</span></div>
+                <div class="shift"><strong>Evening Activity</strong><span class="pill">18:00–21:00</span><span class="pill">3 staff</span></div>
+                <div class="shift"><strong>Front Desk</strong><span class="pill">08:00–16:00</span><span class="pill">1 staff</span></div>
+                <div class="shift"><strong>Barista</strong><span class="pill">06:30–12:30</span><span class="pill">1 staff</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="features">
+      <div class="container">
+        <h2>Features that save hours every week</h2>
+        <p class="muted">Everything you need to build a fair, compliant roster—without renting software every month.</p>
+        <div class="cards" style="margin-top:16px;">
+          <div class="card"><div class="kicker">Shift labels</div><h3>Custom shift types</h3><p>Label shifts (e.g., Lunch Duty, Evening Activity), set 24‑hour times, required headcount, and skills.</p></div>
+          <div class="card"><div class="kicker">Day tabs</div><h3>Edit by weekday</h3><p>Click any day to view/add/edit shifts in a dedicated tab. Import a day’s setup to other days in one click.</p></div>
+          <div class="card"><div class="kicker">AI assist</div><h3>Natural‑language changes</h3><p>“Swap Anna Monday with Will Friday.” The roster updates with conflict checks and hour caps.</p></div>
+          <div class="card"><div class="kicker">Availability</div><h3>Fair allocations</h3><p>Respect time‑off, max hours, and skill constraints. Avoids double‑booking and overtime breaches.</p></div>
+          <div class="card"><div class="kicker">Offline first</div><h3>No internet needed</h3><p>All data stays on your device. Perfect for remote sites or strict privacy policies.</p></div>
+          <div class="card"><div class="kicker">One‑time purchase</div><h3>Own it forever</h3><p>Buy once, use for years. Optional update packs—not forced subscriptions.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="how">
+      <div class="container">
+        <h2>How it works</h2>
+        <div class="three" style="margin-top:10px;">
+          <div class="card"><div class="kicker">1</div><h3>Define shifts</h3><p>Set weekday tabs, add shift labels, 24‑hour times, and staffing needs. Import Monday → rest of week if similar.</p></div>
+          <div class="card"><div class="kicker">2</div><h3>Add team & rules</h3><p>Load staff, availability, maximum hours, and skills/certifications. Mark time‑off and public holidays.</p></div>
+          <div class="card"><div class="kicker">3</div><h3>Generate & refine</h3><p>Click <em>Auto‑Generate</em>. Tweak with natural‑language commands. Export PDF/CSV when done.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="pricing">
+      <div class="container">
+        <h2>Simple pricing</h2>
+        <p class="muted">No tiers to decipher. Pick a license that matches your use.</p>
+        <div class="pricing" style="margin-top:16px;">
+          <div class="price-card">
+            <span class="badge">Popular</span>
+            <h3>Solo</h3>
+            <div class="price">A$59 <small>one‑time</small></div>
+            <ul class="clean">
+              <li>✔ 1 device</li>
+              <li>✔ All core features</li>
+              <li>✔ Local backups</li>
+              <li>— Email support (community forum)</li>
+            </ul>
+            <a class="cta" href="#contact">Buy license</a>
+          </div>
+          <div class="price-card">
+            <h3>Team</h3>
+            <div class="price">A$149 <small>one‑time</small></div>
+            <ul class="clean">
+              <li>✔ 3 devices</li>
+              <li>✔ Priority email support</li>
+              <li>✔ Export to PDF/CSV</li>
+              <li>✔ Bulk import (CSV)</li>
+            </ul>
+            <a class="cta" href="#contact">Buy license</a>
+          </div>
+          <div class="price-card">
+            <h3>Business</h3>
+            <div class="price">A$299 <small>one‑time</small></div>
+            <ul class="clean">
+              <li>✔ 10 devices</li>
+              <li>✔ All features + future update pack (1 year)</li>
+              <li>✔ Direct onboarding call</li>
+              <li>✔ Priority fixes</li>
+            </ul>
+            <a class="cta" href="#contact">Buy license</a>
+          </div>
+        </div>
+        <p class="small" style="margin-top:10px;">Prices are placeholders — set your own. Taxes may apply.</p>
+      </div>
+    </section>
+
+    <section id="faq">
+      <div class="container">
+        <h2>Frequently asked questions</h2>
+        <details>
+          <summary>Does it work fully offline?</summary>
+          <p>Yes. Nosas runs locally and stores files on your device. No internet required after download.</p>
+        </details>
+        <details>
+          <summary>Which systems are supported?</summary>
+          <p>Planned: Windows 10/11 and macOS 12+. Linux is being evaluated.</p>
+        </details>
+        <details>
+          <summary>How does the AI work without servers?</summary>
+          <p>We use on‑device optimization and rule‑based logic for scheduling, with optional small local models for natural‑language tweaks. No data leaves your machine.</p>
+        </details>
+        <details>
+          <summary>Is there a free trial?</summary>
+          <p>Yes—export is disabled in the trial. Your data carries over when you buy a license.</p>
+        </details>
+        <details>
+          <summary>Can I import shifts from another day?</summary>
+          <p>Yes. Copy a day’s configuration to any other day in one click and then tweak times or labels as needed.</p>
+        </details>
+      </div>
+    </section>
+
+    <section id="contact">
+      <div class="container">
+        <h2>Get in touch</h2>
+        <p class="muted">Questions, licenses, or partnerships—drop a line.</p>
+        <form id="contactForm" class="card" style="display:grid; gap:12px; max-width:680px;">
+          <label>
+            <span class="small">Name</span>
+            <input required name="name" placeholder="Your name" style="width:100%; padding:12px 14px; border-radius:12px; border:1px solid color-mix(in oklab, var(--muted), transparent 50%); background: color-mix(in oklab, var(--panel), transparent 10%); color:var(--text)" />
+          </label>
+          <label>
+            <span class="small">Email</span>
+            <input required type="email" name="email" placeholder="you@company.com" style="width:100%; padding:12px 14px; border-radius:12px; border:1px solid color-mix(in oklab, var(--muted), transparent 50%); background: color-mix(in oklab, var(--panel), transparent 10%); color:var(--text)" />
+          </label>
+          <label>
+            <span class="small">Message</span>
+            <textarea required name="message" rows="5" placeholder="How can we help?" style="width:100%; padding:12px 14px; border-radius:12px; border:1px solid color-mix(in oklab, var(--muted), transparent 50%); background: color-mix(in oklab, var(--panel), transparent 10%); color:var(--text)"></textarea>
+          </label>
+          <div style="display:flex; gap:10px; align-items:center;">
+            <button class="cta" type="submit">Send message</button>
+            <a class="ghost" href="mailto:hello@nosas.app">Or email hello@nosas.app</a>
+          </div>
+          <p id="formMsg" class="small" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footergrid">
+      <div>
+        <div class="logo" style="margin-bottom:10px;">
+          <svg viewBox="0 0 64 64" fill="none" aria-hidden="true" style="width:24px; height:24px;">
+            <defs>
+              <linearGradient id="g2" x1="0" x2="1" y1="0" y2="1">
+                <stop stop-color="#0ea5e9" />
+                <stop offset="1" stop-color="#22d3ee" />
+              </linearGradient>
+            </defs>
+            <path d="M8 22c0-6.627 5.373-12 12-12h24c6.627 0 12 5.373 12 12v20c0 6.627-5.373 12-12 12H20C13.373 54 8 48.627 8 42V22Z" stroke="url(#g2)" stroke-width="3"/>
+            <circle cx="32" cy="32" r="6" stroke="url(#g2)" stroke-width="3"/>
+          </svg>
+          <strong>Nosas</strong>
+        </div>
+        <p class="small">© <span id="year"></span> Nosas. All rights reserved. Built for small businesses who are done with subscriptions.</p>
+      </div>
+      <div>
+        <p class="small"><strong>Product</strong></p>
+        <p class="small"><a href="#features">Features</a></p>
+        <p class="small"><a href="#pricing">Pricing</a></p>
+        <p class="small"><a href="#faq">FAQ</a></p>
+      </div>
+      <div>
+        <p class="small"><strong>Legal</strong></p>
+        <p class="small"><a href="#">Privacy</a></p>
+        <p class="small"><a href="#">Terms</a></p>
+        <p class="small"><a href="mailto:hello@nosas.app">Contact</a></p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Theme toggle
+    const root = document.documentElement;
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const stored = localStorage.getItem('nosas-theme');
+    if (stored === 'light' || stored === 'dark') {
+      root.setAttribute('data-theme', stored);
+    } else if (!prefersDark) {
+      root.setAttribute('data-theme', 'light');
+    }
+    function toggleTheme(){
+      const cur = root.getAttribute('data-theme');
+      const next = cur === 'light' ? 'dark' : 'light';
+      root.setAttribute('data-theme', next);
+      localStorage.setItem('nosas-theme', next);
+      updateThemeIcon();
+    }
+    function updateThemeIcon(){
+      const cur = root.getAttribute('data-theme');
+      const icon = cur === 'light' ? '🌙' : '☀️';
+      document.querySelectorAll('#themeToggle, #themeToggle2').forEach(b=> b.textContent = icon);
+    }
+    document.getElementById('themeToggle').addEventListener('click', toggleTheme);
+    document.getElementById('themeToggle2').addEventListener('click', toggleTheme);
+    updateThemeIcon();
+
+    // Mobile menu
+    const menuBtn = document.getElementById('menuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    menuBtn.addEventListener('click', ()=>{
+      const open = mobileMenu.hasAttribute('hidden') ? false : true;
+      if (open) { mobileMenu.setAttribute('hidden', ''); menuBtn.setAttribute('aria-expanded', 'false'); }
+      else { mobileMenu.removeAttribute('hidden'); menuBtn.setAttribute('aria-expanded', 'true'); }
+    });
+
+    // Contact form (demo)
+    const form = document.getElementById('contactForm');
+    const msg = document.getElementById('formMsg');
+    form.addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const data = Object.fromEntries(new FormData(form).entries());
+      // Demo only — replace with your backend/email service
+      msg.textContent = `Thanks, ${data.name}. We\u2019ll reach out at ${data.email}.`;
+      form.reset();
+    });
+
+    // Year
+    document.getElementById('year').textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>
